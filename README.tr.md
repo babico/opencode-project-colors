@@ -57,7 +57,40 @@ Projelerin avatarları OpenCode'un kendi bileşeniyle çizilmeye devam eder: fon
 
 Plugin, önceden derlenmiş `gui-experimental.cjs` dosyasını içerir; kullanmak için build gerekmez.
 
-#### 1. Global plugin klasörüne kopyala
+#### 1. npm (önerilen)
+
+npm registry üzerinden kurup global config'e OpenCode'un paket-plugin CLI'ı ile ekle:
+
+```sh
+opencode plugin add opencode-project-colors
+```
+
+GitHub'dan doğrudan npm'in Git paket specifier'ı ile de kurabilirsin:
+
+```sh
+opencode plugin add github:babico/opencode-project-colors
+```
+
+Veya global OpenCode config klasöründe npm ile manuel kur:
+
+```sh
+cd ~/.config/opencode
+npm install github:babico/opencode-project-colors
+```
+
+Ardından `~/.config/opencode/opencode.json(c)` içindeki `plugins` dizisine `"opencode-project-colors"` ekle:
+
+```jsonc
+{
+  "plugins": [
+    "opencode-project-colors"
+  ]
+}
+```
+
+OpenCode paket plugin'lerini global config üzerinden yönetir; Desktop aynı sunucudan `./gui-experimental` bundle'ını otomatik yükler.
+
+#### 2. Global plugin klasörüne kopyala
 
 ```sh
 git clone https://github.com/babico/opencode-project-colors.git \

@@ -61,7 +61,40 @@ Project avatars still use OpenCode's own component: font, initials, frame, corne
 
 The plugin ships with a prebuilt `gui-experimental.cjs`; no build step is needed to use it.
 
-#### 1. Copy into the global plugins folder
+#### 1. npm (recommended)
+
+Install from the npm registry and register it in the global config with OpenCode's package-plugin CLI:
+
+```sh
+opencode plugin add opencode-project-colors
+```
+
+You can also install straight from GitHub using npm's Git package specifier:
+
+```sh
+opencode plugin add github:babico/opencode-project-colors
+```
+
+Or install the package manually with npm in the global OpenCode config directory:
+
+```sh
+cd ~/.config/opencode
+npm install github:babico/opencode-project-colors
+```
+
+Then add `"opencode-project-colors"` to the `plugins` array in `~/.config/opencode/opencode.json(c)`:
+
+```jsonc
+{
+  "plugins": [
+    "opencode-project-colors"
+  ]
+}
+```
+
+OpenCode manages package plugins from the global config; Desktop loads the `./gui-experimental` bundle from the same server automatically.
+
+#### 2. Copy into the global plugins folder
 
 ```sh
 git clone https://github.com/babico/opencode-project-colors.git \
