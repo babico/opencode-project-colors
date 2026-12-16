@@ -1,9 +1,12 @@
 {
-  "name": "opencode-project-colors",
+  "name": "@babico/opencode-project-colors",
   "version": "1.0.0",
   "description": "100-color palette, custom color management, tone generation, automatic color assignment and settings UI for OpenCode Desktop projects",
   "type": "module",
   "license": "WTFPL",
+  "publishConfig": {
+    "access": "public"
+  },
   "author": "Müslüm Barış Korkmazer (babico)",
   "repository": {
     "type": "git",

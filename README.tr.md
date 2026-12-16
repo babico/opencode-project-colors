@@ -62,7 +62,7 @@ Plugin, önceden derlenmiş `gui-experimental.cjs` dosyasını içerir; kullanma
 npm registry üzerinden kurup global config'e OpenCode'un paket-plugin CLI'ı ile ekle:
 
 ```sh
-opencode plugin add opencode-project-colors
+opencode plugin add @babico/opencode-project-colors
 ```
 
 GitHub'dan doğrudan npm'in Git paket specifier'ı ile de kurabilirsin:
@@ -75,15 +75,15 @@ Veya global OpenCode config klasöründe npm ile manuel kur:
 
 ```sh
 cd ~/.config/opencode
-npm install github:babico/opencode-project-colors
+npm install @babico/opencode-project-colors
 ```
 
-Ardından `~/.config/opencode/opencode.json(c)` içindeki `plugins` dizisine `"opencode-project-colors"` ekle:
+Ardından `~/.config/opencode/opencode.json(c)` içindeki `plugins` dizisine `"@babico/opencode-project-colors"` ekle:
 
 ```jsonc
 {
   "plugins": [
-    "opencode-project-colors"
+    "@babico/opencode-project-colors"
   ]
 }
 ```
