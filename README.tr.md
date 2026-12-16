@@ -99,7 +99,7 @@ git clone https://github.com/babico/opencode-project-colors.git \
 
 OpenCode Desktop global plugin klasörünü tarar ve plugin'i otomatik yükler.
 
-#### 2. Alternatif: herhangi bir klasörden yükle
+#### 3. Alternatif: herhangi bir klasörden yükle
 
 ```sh
 git clone https://github.com/babico/opencode-project-colors.git \

@@ -103,7 +103,7 @@ git clone https://github.com/babico/opencode-project-colors.git \
 
 OpenCode Desktop scans the global plugins folder and loads the plugin automatically.
 
-#### 2. Alternative: load from any directory
+#### 3. Alternative: load from any directory
 
 ```sh
 git clone https://github.com/babico/opencode-project-colors.git \
