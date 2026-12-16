@@ -1,0 +1,45 @@
+{
+  "name": "opencode-project-colors",
+  "version": "1.0.0",
+  "description": "100-color palette, custom color management, tone generation, automatic color assignment and settings UI for OpenCode Desktop projects",
+  "type": "module",
+  "license": "WTFPL",
+  "author": "Müslüm Barış Korkmazer (babico)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/babico/opencode-project-colors.git"
+  },
+  "homepage": "https://github.com/babico/opencode-project-colors#readme",
+  "bugs": {
+    "url": "https://github.com/babico/opencode-project-colors/issues"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-desktop",
+    "opencode-plugin",
+    "project-colors",
+    "palette",
+    "ui",
+    "customization"
+  ],
+  "exports": {
+    "./gui-experimental": "./gui-experimental.cjs"
+  },
+  "files": [
+    "gui-experimental.cjs",
+    "src",
+    "assets",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@opencode/plugin": "2.4.4",
+    "solid-js": "^1.9.17",
+    "vite": "^7.3.7",
+    "vite-plugin-solid": "^2.11.10"
+  }
+}
