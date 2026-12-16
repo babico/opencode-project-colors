@@ -30,6 +30,7 @@
     "src",
     "assets",
     "README.md",
+    "README.tr.md",
     "LICENSE"
   ],
   "scripts": {
