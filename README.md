@@ -53,7 +53,7 @@ Projelerin avatarları OpenCode'un kendi bileşeniyle çizilmeye devam eder: fon
 
 ![Add palette colors dialog](assets/screenshot-add-colors.png)
 
-> Ekran görüntüleri demo verilerle hazırlanmıştır.
+> Ekran görüntüleri gerçek OpenCode Desktop arayüzünden alınmıştır; proje adları/yolları anonimleştirilmiş ve sol kenar çubuğu bulanıklaştırılmıştır.
 
 ## Kurulum
 
