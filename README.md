@@ -2,17 +2,17 @@
 
 [![License: WTFPL](https://img.shields.io/badge/license-WTFPL-brightgreen.svg)](LICENSE)
 [![OpenCode Desktop](https://img.shields.io/badge/OpenCode%20Desktop-plugin-8b7cf6.svg)](https://opencode.ai/docs/)
-[![Tests](https://img.shields.io/badge/tests-15%20passed-success.svg)](#development)
+[![Tests](https://img.shields.io/badge/tests-17%20passed-success.svg)](#development)
 
 **English** · [Türkçe](README.tr.md)
 
 An OpenCode Desktop GUI plugin that adds a **100-color built-in palette**, persistent **custom palette**, **automatic random color assignment**, and a complete **color management screen** for OpenCode Desktop projects.
 
-Project avatars still use OpenCode's own component: font, initials, frame, corner radius and gradient stay untouched; the plugin only supplies the color variables.
+Project avatars keep Rune's native rounded tile, initial, sheen and rim; the plugin writes the color plus a generated SVG override whose initial uses the same Inter glyph outline Rune draws, so exact palette colors appear in the sidebar, recent menus and tabs.
 
 ![Project Colors settings page](assets/screenshot-settings.png)
 
-> Screenshots are captured from the real OpenCode Desktop window; project names/paths are anonymized and the left sidebar is blurred.
+> Screenshots are captured from the real OpenCode Desktop window (pre-2.6.1 Settings UI); project names/paths are anonymized and the left sidebar is blurred.
 
 ### Features
 
@@ -35,12 +35,12 @@ Project avatars still use OpenCode's own component: font, initials, frame, corne
 - New projects are colored automatically via the `project.updated` event.
 - Can be **toggled on/off** in Settings (on by default). When off, new/uncolored projects are not auto-colored; manual actions still work.
 - Manually chosen colors and custom project icons are preserved.
-- Ambiguous avatar matches for duplicate project names are skipped to avoid painting the wrong project.
+- Colors are written per project ID, so projects with identical names are still colored correctly.
 
 #### Management screen: Settings → Project Colors
 
 - Summary cards: projects, palette colors, custom colors, selected projects.
-- Lists all projects with their native avatars.
+- Lists all projects with color previews.
 - **Search**: name, path, color code or color source.
 - **Filters**: all, hex colored, built-in named color, custom icon, uncolored, selected, unselected.
 - **Pagination**: default **10** per page; 10 / 25 / 50 / 100 options, previous/next, page indicator and range info.
@@ -53,13 +53,13 @@ Project avatars still use OpenCode's own component: font, initials, frame, corne
   - **Generate selected**
   - **Generate all** (with confirmation dialog)
   - click a palette swatch to apply it to selected projects
-- **Colorize avatar border** switch is **off** by default; when off, `--project-avatar-border` is untouched. When enabled, the border is derived from each project's color.
+- The host still draws the native avatar tile; this plugin stores each project's color on the server (`icon.color`) and also writes a generated SVG override (`icon.override`) so Rune shows the exact 100+ palette colors instead of falling back to gray. Custom user icons are never replaced.
 
 ![Add palette colors dialog](assets/screenshot-add-colors.png)
 
 ### Installation
 
-The plugin ships with a prebuilt `gui-experimental.cjs`; no build step is needed to use it.
+The plugin ships as plain JavaScript under `gui/` (loaded directly by OpenCode Desktop); no build step is needed to use it.
 
 #### 1. npm (recommended)
 
@@ -68,6 +68,8 @@ Install from the npm registry and register it in the global config with OpenCode
 ```sh
 opencode plugin add @babico/opencode-project-colors
 ```
+
+> Use the OpenCode CLI binary. If `opencode` on your PATH is the Rune desktop app, invoke the CLI directly (for example `~/.opencode/bin/opencode plugin add @babico/opencode-project-colors`).
 
 You can also install straight from GitHub using npm's Git package specifier:
 
@@ -124,7 +126,7 @@ Config changes are watched live by OpenCode; a restart is usually not required.
 
 #### Requirements
 
-- OpenCode Desktop 2.x (tested with 2.5.1)
+- OpenCode Desktop (Rune) 2.6.1+ (tested with 2.6.1)
 - Bun and a Node-compatible environment for development
 
 ### Usage
@@ -143,33 +145,31 @@ Preferences live in the Desktop plugin global store:
 
 | Store | Contents |
 |---|---|
-| `prefs` | `colorizeBorder` (default `false`) |
 | `palette` | `custom` — added custom colors |
 | `autoColor` | `enabled` (default `true`) |
 
-Project colors are written to the OpenCode server's `project.icon.color` field as `#rrggbb`.
+Project colors are written to the OpenCode server's `project.icon.color` field as `#rrggbb`. Rune 2.6 only understands named avatar colors, so the plugin also stores a generated SVG data URL in `project.icon.override` to render the exact color in the sidebar, recent menus and tabs; user-uploaded custom icons are never replaced.
 
 ### How it works
 
-- Because the Desktop avatar component only recognizes 9 built-in color names, extended palette colors are applied to the avatar surface using only the `--project-avatar-bg` CSS variable.
-- Font, initials, frame shape, corner radius, gradient and layout all come from OpenCode's existing avatar component; the plugin adds no extra avatar styling or animations.
-- `--project-avatar-border` is only written when the user enables border coloring in Settings.
-- Auto-assignment, bulk actions and settings use the OpenCode client API (`project.list`, `project.update`, `project.updated`).
+- Rune (OpenCode 2.6) Desktop loads the `./gui-experimental` part from `gui/plugin.toml`; the window half (`gui/init.js`) registers the settings page, dialogs and commands declaratively — there is no compiled bundle and no DOM access.
+- Project colors are written to the server (`GET`/`PATCH /api/project`, `project.icon.color` as `#rrggbb`) and tracked live via `project.updated` events. Rune 2.6's `project-icon` only recognizes 9 named colors; for every hex color the plugin keeps `icon.color` and also writes a generated SVG avatar data URL to `icon.override` (preserving custom user icons), so the exact palette color shows in the sidebar, recent menus, tabs and project settings. Existing hex-colored projects are upgraded automatically on load.
+- Automatic assignment, bulk actions and the settings page use those server requests; preferences live in the plugin stores declared in `plugin.toml`.
 
 ### Project structure
 
 ```text
 opencode-project-colors/
 ├── assets/                     # README screenshots
+├── gui/                        # OpenCode Desktop (Rune) GUI part, loaded directly
+│   ├── plugin.toml             # manifest: id, contract, capabilities, stores
+│   ├── init.js                 # window half: settings page, dialogs, commands
+│   ├── colors.js               # generated from src/colors.js by scripts/build.mjs
+│   └── locales/                # en.json / tr.json
+├── scripts/build.mjs           # generates gui/colors.js; checks GUI syntax and locales
 ├── src/
-│   ├── colors.js               # 100-color palette, tone generation, parsing
-│   ├── gui.jsx                 # controller, auto-assignment, DOM coloring
-│   ├── settings.jsx            # management page, dialogs, palette UI
-│   ├── settings.css            # settings page-only styles
-│   └── i18n.js                 # English / Turkish messages
+│   └── colors.js               # 100-color palette, tone generation, parsing (source of truth)
 ├── test/colors.test.js         # palette, tone and parsing tests
-├── gui-experimental.cjs        # compiled bundle loaded by Desktop
-├── vite.config.js
 ├── package.json
 ├── LICENSE
 └── README.md
@@ -180,18 +180,20 @@ opencode-project-colors/
 ```sh
 bun install
 bun test
+bun run typecheck
 bun run build
 ```
 
-- `bun test` — 15 tests / 152 assertions
-- `bun run build` — `src/gui.jsx` → `gui-experimental.cjs` (Vite + `@opencode/plugin/gui/vite`)
-- After changes, Desktop hot-reloads the plugin when `gui-experimental.cjs` changes.
+- `bun test` — 17 tests / 160 assertions
+- `bun run typecheck` — `tsc --noEmit -p gui/tsconfig.json` with `checkJs` against the Rune contract types
+- `bun run build` — generates `gui/colors.js` from `src/colors.js` and syntax-checks the GUI modules plus the locales (the GUI part itself is plain JS, loaded directly by Desktop)
+- After changes, Desktop hot-reloads the plugin when a file under `gui/` changes.
 
 ### Notes
 
-- This is not an official OpenCode plugin; it uses OpenCode's experimental GUI plugin API (`@opencode/plugin/gui`).
-- Tested SDK version: `@opencode/plugin@2.4.4`.
-- For projects with identical display names (e.g., two different `api` folders), the plugin intentionally leaves an ambiguous avatar uncolored rather than guessing.
+- This is not an official OpenCode plugin; it uses OpenCode's experimental GUI plugin API (`@opencode/plugin` `defineWindow`, contract 1.20).
+- Tested with OpenCode/Rune 2.6.1 and `@opencode/plugin@2.6.1`.
+- Older OpenCode Desktop (2.5.x, Electron) releases used the previous `@opencode/plugin/gui` bundle format and do not load this version's GUI part; the project colors stored on the server are shared by both.
 
 ### License
 

@@ -4,6 +4,7 @@ import {
   colorsForIcon,
   createBalancedPicker,
   displayName,
+  isGeneratedAvatarIcon,
   needsAutoColor,
   normalizeHex,
   parseColorList,
@@ -47,6 +48,28 @@ test("colorsForIcon supports arbitrary hex colors and ignores names/custom icons
   expect(colorsForIcon({ color: "purple" })).toBeNull()
   expect(colorsForIcon({ color: "#123456", override: "data:image/png;base64,x" })).toBeNull()
   expect(colorsForIcon(undefined)).toBeNull()
+})
+
+test("generated avatar overrides are recognized and not treated as custom icons", () => {
+  const generated = "data:image/svg+xml;charset=utf-8,%3Csvg%20data-opc%3D%221%22%3E%3C/svg%3E"
+  const custom = "data:image/png;base64,AAAA"
+  expect(isGeneratedAvatarIcon(generated)).toBe(true)
+  expect(isGeneratedAvatarIcon(custom)).toBe(false)
+  expect(isGeneratedAvatarIcon("")).toBe(false)
+  expect(colorsForIcon({ color: "#123456", override: generated })?.hex).toBe("#123456")
+  expect(needsAutoColor({ id: "p1", icon: { override: generated } })).toBe(true)
+  expect(needsAutoColor({ id: "p1", icon: { override: custom } })).toBe(false)
+  expect(needsAutoColor({ id: "p1", icon: { override: generated, color: "#123456" } })).toBe(false)
+})
+
+test("balanced picker counts colors with generated overrides and skips custom icons", () => {
+  const generated = "data:image/svg+xml;charset=utf-8,%3Csvg%20data-opc%3D%221%22%3E%3C/svg%3E"
+  const existing = [
+    { id: "p1", icon: { color: PALETTE[0], override: generated } },
+    { id: "p2", icon: { color: PALETTE[1], override: "data:image/png;base64,x" } },
+  ]
+  const picker = createBalancedPicker(existing, () => 0)
+  expect(picker.pick()).toBe(PALETTE[1])
 })
 
 test("shadeHex darkens a color", () => {

@@ -38,6 +38,16 @@ export function normalizeHex(value) {
   return HEX_COLOR.test(trimmed) ? trimmed.toLowerCase() : null
 }
 
+// Marker used by the generated SVG avatar overrides written by this plugin, so they are never
+// mistaken for user-uploaded custom icons.
+export function isGeneratedAvatarIcon(value) {
+  return (
+    typeof value === "string" &&
+    value.startsWith("data:image/svg+xml") &&
+    (value.includes("data-opc%3D%221%22") || value.includes('data-opc="1"'))
+  )
+}
+
 export function parseHex(hex) {
   const normalized = normalizeHex(hex)
   if (!normalized) return null
@@ -179,7 +189,7 @@ export function toneVariants(hex, count = 3) {
 export function colorsForIcon(icon) {
   if (!icon || typeof icon !== "object") return null
   // A custom uploaded icon wins over any stored color in the app.
-  if (icon.override) return null
+  if (icon.override && !isGeneratedAvatarIcon(icon.override)) return null
   const hex = normalizeHex(icon.color)
   if (!hex) return null
   return { bg: hex, border: shadeHex(hex, -0.18), hex }
@@ -189,8 +199,10 @@ export function needsAutoColor(project) {
   if (!project || typeof project !== "object") return false
   if (project.id === "global") return false
   const icon = project.icon && typeof project.icon === "object" ? project.icon : {}
-  // Preserve uploaded / detected custom images.
-  if (icon.override || icon.url) return false
+  const generatedOverride = isGeneratedAvatarIcon(icon.override)
+  // Preserve uploaded / detected custom images; a generated override is ours.
+  if (icon.override && !generatedOverride) return false
+  if (icon.url && !generatedOverride) return false
   const color = typeof icon.color === "string" ? icon.color.trim() : ""
   return color === ""
 }
@@ -211,11 +223,13 @@ export function displayName(project) {
 export function createBalancedPicker(projects = [], random = Math.random, palette = PALETTE) {
   const active = Array.isArray(palette) ? palette.filter((color) => normalizeHex(color)) : PALETTE
   const colors = active.length > 0 ? active : PALETTE
-  const counts = new Map(colors.map((color) => [color, 0]))
+  const counts = new Map()
+  for (const color of colors) counts.set(color, 0)
 
   for (const project of projects) {
     const icon = project?.icon
-    if (!icon || icon.override) continue
+    if (!icon) continue
+    if (icon.override && !isGeneratedAvatarIcon(icon.override)) continue
     const hex = normalizeHex(icon.color)
     if (hex && counts.has(hex)) counts.set(hex, counts.get(hex) + 1)
   }

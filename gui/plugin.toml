@@ -1,0 +1,15 @@
+#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+id = "opencode-project-colors"
+name = "Project Colors"
+version = "2.0.0"
+contract = "1.20"
+description = "100-color palette, custom colors, tone generation and automatic color assignment for OpenCode projects"
+license = "WTFPL"
+homepage = "https://github.com/babico/opencode-project-colors"
+capabilities = ["server-write"]
+
+[[stores]]
+name = "palette"
+
+[[stores]]
+name = "autoColor"
